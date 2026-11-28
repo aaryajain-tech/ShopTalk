@@ -1,0 +1,145 @@
+import { formatRupees } from '../engine/askYourShop.js';
+import { computeDraftTotal } from '../engine/shopReducer.js';
+import PendingPrompt from './PendingPrompt.jsx';
+import VoiceBar from './VoiceBar.jsx';
+
+/**
+ * Live Draft Bill screen showing items, quantities, rates, line totals, grand total,
+ * and always-focused Wispr Flow input for voice corrections and confirmation.
+ */
+export default function BillScreen({
+  state,
+  voice,
+  recognisedText,
+  replyText,
+  localizedReply,
+  geminiEnabled,
+  onAutoSubmitChange,
+  onCommand,
+  onPickCandidate,
+  onSelectPayment,
+}) {
+  const grandTotal = computeDraftTotal(state.draftBill);
+
+  return (
+    <div className="screen-content">
+      <VoiceBar
+        language={state.language}
+        voice={voice}
+        autoSubmitMs={state.autoSubmitMs}
+        onAutoSubmitChange={onAutoSubmitChange}
+        recognisedText={recognisedText}
+        replyText={replyText}
+        localizedReply={localizedReply}
+        geminiEnabled={geminiEnabled}
+        onClearError={voice.clearSpeechError}
+      />
+
+      <PendingPrompt
+        pendingAction={state.pendingAction}
+        customers={state.customers}
+        onCommand={onCommand}
+        onPickCandidate={onPickCandidate}
+        onSelectPayment={onSelectPayment}
+      />
+
+      <section className="bill-card" aria-label="Live draft bill">
+        <div className="bill-card-header">
+          <h2 className="section-heading">Draft Bill</h2>
+          <span className="bill-role-tag">
+            {state.role === 'owner' ? 'Owner' : 'Counter Staff'}
+          </span>
+        </div>
+
+        {state.draftBill.length === 0 ? (
+          <p className="empty-text">
+            No items in draft yet. Speak or type items above (e.g. &ldquo;2 kg rice, 1 surf excel, 3 Parle-G&rdquo;).
+          </p>
+        ) : (
+          <>
+            <div className="bill-table" role="table" aria-label="Bill line items">
+              <div className="bill-row bill-head" role="row">
+                <span role="columnheader">Item</span>
+                <span role="columnheader">Qty</span>
+                <span role="columnheader">Rate</span>
+                <span role="columnheader">Total</span>
+                <span role="columnheader" aria-label="Remove" />
+              </div>
+
+              {state.draftBill.map((line) => (
+                <div key={line.itemId} className="bill-row" role="row">
+                  <span className="bill-item-name" role="cell">
+                    {line.name}
+                  </span>
+                  <span className="bill-qty-cell" role="cell">
+                    <button
+                      type="button"
+                      className="qty-step-btn"
+                      aria-label={`Decrease ${line.name}`}
+                      onClick={() =>
+                        line.qty > 1
+                          ? onCommand(`make ${line.name} ${line.qty - 1}`)
+                          : onCommand(`remove ${line.name}`)
+                      }
+                    >
+                      -
+                    </button>
+                    <span>
+                      {formatRupees(line.qty)} {line.unit}
+                    </span>
+                    <button
+                      type="button"
+                      className="qty-step-btn"
+                      aria-label={`Increase ${line.name}`}
+                      onClick={() => onCommand(`add 1 more ${line.name}`)}
+                    >
+                      +
+                    </button>
+                  </span>
+                  <span role="cell">₹{formatRupees(line.price)}</span>
+                  <span className="bill-line-total" role="cell">
+                    ₹{formatRupees(line.lineTotal)}
+                  </span>
+                  <span role="cell">
+                    <button
+                      type="button"
+                      className="remove-line-btn"
+                      aria-label={`Remove ${line.name}`}
+                      onClick={() => onCommand(`remove ${line.name}`)}
+                    >
+                      ×
+                    </button>
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="grand-total-bar">
+              <span>Grand Total</span>
+              <span className="grand-total-value">₹{formatRupees(grandTotal)}</span>
+            </div>
+
+            {!state.pendingAction && (
+              <div className="bill-footer-actions">
+                <button
+                  type="button"
+                  className="done-bill-btn"
+                  onClick={() => onCommand('done')}
+                >
+                  Done (Save Bill)
+                </button>
+                <button
+                  type="button"
+                  className="undo-btn"
+                  onClick={() => onCommand('undo')}
+                >
+                  Undo
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+    </div>
+  );
+}

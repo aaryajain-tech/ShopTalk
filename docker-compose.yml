@@ -1,0 +1,10 @@
+services:
+  shoptalk:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_GEMINI_KEY: ${VITE_GEMINI_KEY:-}
+    ports:
+      - "3000:80"
+    restart: unless-stopped

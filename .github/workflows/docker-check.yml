@@ -1,0 +1,42 @@
+name: Docker Smoke Check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  docker-build-and-curl:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout clean repository
+        uses: actions/checkout@v4
+
+      - name: Verify no .env file is present
+        run: test ! -f .env
+
+      - name: Run unit tests
+        run: npm ci && npm test
+
+      - name: Build and start ShopTalk via Docker Compose
+        run: docker compose up --build -d
+
+      - name: Verify http://localhost:3000 serves ShopTalk (not default nginx)
+        run: |
+          ready=0
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:3000 > /tmp/shoptalk.html; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+          cat /tmp/shoptalk.html
+          grep -q "ShopTalk" /tmp/shoptalk.html
+          ! grep -qi "Welcome to nginx" /tmp/shoptalk.html
+
+      - name: Tear down Docker Compose
+        if: always()
+        run: docker compose down --volumes --remove-orphans
