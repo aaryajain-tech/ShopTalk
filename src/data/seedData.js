@@ -6,6 +6,7 @@
 export const LOW_STOCK_THRESHOLD = 5;
 export const LARGE_QTY_THRESHOLD = 50;
 export const LARGE_AMOUNT_THRESHOLD = 5000;
+export const OWNER_PHONE = '919999900000';
 
 export const SEED_ITEMS = [
   {
@@ -296,8 +297,8 @@ export const SEED_ITEMS = [
 ];
 
 export const SEED_CUSTOMERS = [
-  { id: 'deepak', name: 'Deepak', balance: 312, preferredLang: 'hi' },
-  { id: 'aarya', name: 'Aarya', balance: 0, preferredLang: 'ta' },
-  { id: 'darshan', name: 'Darshan', balance: 150, preferredLang: 'kn' },
-  { id: 'dhruv', name: 'Dhruv', balance: 85, preferredLang: 'te' },
+  { id: 'deepak', name: 'Deepak', balance: 312, preferredLang: 'hi', phone: '919999900001' },
+  { id: 'aarya', name: 'Aarya', balance: 0, preferredLang: 'ta', phone: '919999900002' },
+  { id: 'darshan', name: 'Darshan', balance: 150, preferredLang: 'kn', phone: '919999900003' },
+  { id: 'dhruv', name: 'Dhruv', balance: 85, preferredLang: 'te', phone: '919999900004' },
 ];

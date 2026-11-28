@@ -7,6 +7,28 @@ import { answerShopQuestion, formatRupees, getTodayKey } from './askYourShop.js'
 import { matchCustomer, matchItem, normalizeText } from './fuzzyMatch.js';
 
 /**
+ * Pure helpers for Part I local landing page and header profile transitions.
+ */
+export function enterAppAsGuest(state) {
+  return { ...state, hasPassedLanding: true };
+}
+
+export function saveLocalProfileState(state, ownerName, shopName) {
+  return {
+    ...state,
+    hasPassedLanding: true,
+    profile: {
+      ownerName: typeof ownerName === 'string' ? ownerName.trim() : '',
+      shopName: typeof shopName === 'string' ? shopName.trim() : '',
+    },
+  };
+}
+
+export function returnToLandingScreen(state) {
+  return { ...state, hasPassedLanding: false };
+}
+
+/**
  * Computes deterministic grand total of a draft bill.
  */
 export function computeDraftTotal(draftBill) {
@@ -288,6 +310,7 @@ function finalizeBillSale(state, paymentMode, customer = null) {
     kind: 'bill',
     dateKey: todayKey,
     timestamp: new Date().toISOString(),
+    createdByRole: state.role === 'staff' ? 'staff' : 'owner',
     paymentMode,
     customerId: customer ? customer.id : null,
     customerName: customer ? customer.name : null,
@@ -516,13 +539,24 @@ export function executeIntent(intent, state) {
         };
       }
       if (pending.purpose === 'reminder') {
-        const msg = buildReminderMessage(cust);
+        if (cust.balance <= 0) {
+          return {
+            nextState: cleared,
+            reply: `${cust.name} has no pending balance (0 rupees).`,
+          };
+        }
+        const msg = buildReminderMessage(cust, state.language);
         return {
           nextState: {
             ...cleared,
-            lastReminder: { customerId: cust.id, customerName: cust.name, lang: cust.preferredLang, message: msg },
+            lastReminder: {
+              customerId: cust.id,
+              customerName: cust.name,
+              lang: state.language,
+              message: msg,
+            },
           },
-          reply: `Simulated reminder ready for ${cust.name} for ${formatRupees(cust.balance)} rupees.`,
+          reply: `Reminder ready for ${cust.name} for ${formatRupees(cust.balance)} rupees.`,
           switchScreen: 'ledger',
         };
       }
@@ -695,6 +729,7 @@ export function executeIntent(intent, state) {
         name: cleanName,
         balance: 0,
         preferredLang: state.language || 'en',
+        phone: '',
       };
       return {
         nextState: {
@@ -885,18 +920,24 @@ export function executeIntent(intent, state) {
           reply: `No customer named ${intent.customerQuery} in the ledger.`,
         };
       }
-      const msg = buildReminderMessage(custMatch.customer);
+      if (custMatch.customer.balance <= 0) {
+        return {
+          nextState: state,
+          reply: `${custMatch.customer.name} has no pending balance (0 rupees).`,
+        };
+      }
+      const msg = buildReminderMessage(custMatch.customer, state.language);
       return {
         nextState: {
           ...state,
           lastReminder: {
             customerId: custMatch.customer.id,
             customerName: custMatch.customer.name,
-            lang: custMatch.customer.preferredLang,
+            lang: state.language,
             message: msg,
           },
         },
-        reply: `Simulated reminder ready for ${custMatch.customer.name} for ${formatRupees(custMatch.customer.balance)} rupees.`,
+        reply: `Reminder ready for ${custMatch.customer.name} for ${formatRupees(custMatch.customer.balance)} rupees.`,
         switchScreen: 'ledger',
       };
     }

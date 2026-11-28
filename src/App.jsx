@@ -2,60 +2,89 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import BillScreen from './components/BillScreen.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import HomeScreen from './components/HomeScreen.jsx';
+import LandingScreen from './components/LandingScreen.jsx';
 import LedgerScreen from './components/LedgerScreen.jsx';
 import { DEMO_STEPS } from './data/demoScript.js';
-import { buildReminderMessage } from './data/dictionaries.js';
+import { buildReminderMessage, LANGUAGES, UI_LABELS } from './data/dictionaries.js';
 import { isGeminiEnabled, normalizeWithGemini } from './engine/geminiFallback.js';
 import { parseUtterance } from './engine/sentenceParser.js';
-import { executeIntent } from './engine/shopReducer.js';
-import { createInitialState, loadState, saveState } from './utils/storage.js';
+import {
+  enterAppAsGuest,
+  executeIntent,
+  returnToLandingScreen,
+  saveLocalProfileState,
+} from './engine/shopReducer.js';
+import {
+  AUTO_SUBMIT_OPTIONS,
+  createInitialState,
+  loadState,
+  saveState,
+} from './utils/storage.js';
 import { speakReply, translateReplyForLang } from './voice/speechReply.js';
 import { useVoiceInput } from './voice/useVoiceInput.js';
+
+const DEMO_REPLY_DELAY_MS = 1500;
+const DEMO_AUTOPLAY_WAIT_MS = 2200;
 
 export default function App() {
   const [state, setState] = useState(() => loadState());
   const [activeScreen, setActiveScreen] = useState('home');
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [recognisedText, setRecognisedText] = useState(null);
   const [replyText, setReplyText] = useState('');
   const [localizedReply, setLocalizedReply] = useState('');
-  const [demoIndex, setDemoIndex] = useState(null);
+  const [demoChat, setDemoChat] = useState(null);
 
   const stateRef = useRef(state);
   stateRef.current = state;
 
   const demoTimerRef = useRef(null);
+  const demoAutoTimerRef = useRef(null);
+  const demoAutoPlayRef = useRef(false);
   const geminiEnabled = isGeminiEnabled();
+  const labels = UI_LABELS[state.language] || UI_LABELS.en;
 
   useEffect(() => {
     saveState(state);
   }, [state]);
 
-  const stopDemoTimer = useCallback(() => {
+  const clearDemoTimers = useCallback(() => {
     if (demoTimerRef.current) {
       clearTimeout(demoTimerRef.current);
       demoTimerRef.current = null;
     }
+    if (demoAutoTimerRef.current) {
+      clearTimeout(demoAutoTimerRef.current);
+      demoAutoTimerRef.current = null;
+    }
   }, []);
 
   useEffect(() => {
-    return () => stopDemoTimer();
-  }, [stopDemoTimer]);
+    return () => clearDemoTimers();
+  }, [clearDemoTimers]);
 
   const presentReply = useCallback((text, langCode) => {
     setReplyText(text);
     const { localizedText } = speakReply(text, langCode);
     setLocalizedReply(localizedText);
+    return localizedText;
+  }, []);
+
+  const executeCommandSync = useCallback((rawText) => {
+    const intent = parseUtterance(rawText, stateRef.current);
+    const outcome = executeIntent(intent, stateRef.current);
+    stateRef.current = outcome.nextState;
+    setState(outcome.nextState);
+    return outcome;
   }, []);
 
   const runCommand = useCallback(
     async (rawText) => {
       const current = stateRef.current;
-      // Always display recognised text before acting on it
       setRecognisedText(rawText);
 
       let intent = parseUtterance(rawText, current);
 
-      // Optional Gemini fallback only if VITE_GEMINI_KEY is configured and rule engine failed
       if (intent.type === 'LOW_CONFIDENCE' && geminiEnabled && rawText.trim()) {
         const rewritten = await normalizeWithGemini(
           rawText,
@@ -83,7 +112,7 @@ export default function App() {
 
   const voice = useVoiceInput({
     language: state.language,
-    activeScreen,
+    activeScreen: state.hasPassedLanding ? activeScreen : 'landing',
     autoSubmitMs: state.autoSubmitMs,
     onCommand: runCommand,
   });
@@ -98,8 +127,9 @@ export default function App() {
   };
 
   const handleRoleChange = (nextRole) => {
-    stopDemoTimer();
-    setDemoIndex(null);
+    clearDemoTimers();
+    demoAutoPlayRef.current = false;
+    setDemoChat(null);
     setState((prev) => {
       const updated = { ...prev, role: nextRole, pendingAction: null };
       stateRef.current = updated;
@@ -117,14 +147,31 @@ export default function App() {
 
   const handleLanguageChange = (nextLang) => {
     setState((prev) => {
-      const updated = { ...prev, language: nextLang };
+      let nextReminder = prev.lastReminder;
+      if (nextReminder) {
+        const cust = prev.customers.find((c) => c.id === nextReminder.customerId);
+        if (cust) {
+          nextReminder = {
+            ...nextReminder,
+            lang: nextLang,
+            message: buildReminderMessage(cust, nextLang),
+          };
+        }
+      }
+      const updated = {
+        ...prev,
+        language: nextLang,
+        lastReminder: nextReminder,
+      };
       stateRef.current = updated;
       return updated;
     });
     if (replyText) {
       setLocalizedReply(translateReplyForLang(replyText, nextLang));
     }
-    voice.refocusInput();
+    if (stateRef.current.hasPassedLanding) {
+      voice.refocusInput();
+    }
   };
 
   const handlePickCandidate = (candidateId) => {
@@ -159,27 +206,33 @@ export default function App() {
       return;
     }
     const cust = current.customers.find((c) => c.id === customerId);
-    if (!cust) return;
-    const message = buildReminderMessage(cust);
+    if (!cust || cust.balance <= 0) return;
+
+    const message = buildReminderMessage(cust, current.language);
     setState((prev) => ({
       ...prev,
       lastReminder: {
         customerId: cust.id,
         customerName: cust.name,
-        lang: cust.preferredLang,
+        lang: current.language,
         message,
       },
     }));
     presentReply(
-      `Simulated reminder shown for ${cust.name}. Balance is ${cust.balance} rupees.`,
+      `Reminder ready for ${cust.name}. Balance is ${cust.balance} rupees.`,
       current.language
     );
   };
 
   const handleResetDemo = () => {
-    stopDemoTimer();
-    setDemoIndex(null);
-    const fresh = createInitialState();
+    clearDemoTimers();
+    demoAutoPlayRef.current = false;
+    setDemoChat(null);
+    const fresh = {
+      ...createInitialState(),
+      hasPassedLanding: true,
+      profile: stateRef.current.profile,
+    };
     stateRef.current = fresh;
     setState(fresh);
     setRecognisedText(null);
@@ -187,60 +240,130 @@ export default function App() {
     setActiveScreen('home');
   };
 
-  const executeDemoStep = useCallback(
-    async (index) => {
+  const startDemoStep = useCallback(
+    (index) => {
+      clearDemoTimers();
       const step = DEMO_STEPS[index];
       if (!step) {
-        setDemoIndex(null);
-        stopDemoTimer();
+        demoAutoPlayRef.current = false;
+        setDemoChat(null);
         return;
       }
-      setDemoIndex(index);
-      await runCommand(step.command);
 
-      if (index < DEMO_STEPS.length - 1) {
-        stopDemoTimer();
-        demoTimerRef.current = setTimeout(() => {
-          executeDemoStep(index + 1);
-        }, 2500);
-      }
+      const shopkeeperMsg = {
+        id: `sk_${index}_${Date.now()}`,
+        sender: 'shopkeeper',
+        text: step.command,
+      };
+
+      setRecognisedText(step.command);
+      setDemoChat((prev) => ({
+        stepIndex: index,
+        phase: 'thinking',
+        autoPlay: demoAutoPlayRef.current,
+        messages: [...(prev?.messages || []), shopkeeperMsg],
+      }));
+
+      demoTimerRef.current = setTimeout(() => {
+        const outcome = executeCommandSync(step.command);
+        const localized = presentReply(outcome.reply, outcome.nextState.language);
+
+        const botMsg = {
+          id: `st_${index}_${Date.now()}`,
+          sender: 'shoptalk',
+          text: outcome.reply,
+          localizedText: localized,
+        };
+
+        setDemoChat((prev) =>
+          prev
+            ? {
+                ...prev,
+                stepIndex: index,
+                phase: 'done',
+                autoPlay: demoAutoPlayRef.current,
+                messages: [...prev.messages, botMsg],
+              }
+            : null
+        );
+
+        if (demoAutoPlayRef.current && index < DEMO_STEPS.length - 1) {
+          demoAutoTimerRef.current = setTimeout(() => {
+            startDemoStep(index + 1);
+          }, DEMO_AUTOPLAY_WAIT_MS);
+        }
+      }, DEMO_REPLY_DELAY_MS);
     },
-    [runCommand, stopDemoTimer]
+    [clearDemoTimers, executeCommandSync, presentReply]
   );
 
   const handleStartDemo = () => {
-    stopDemoTimer();
+    clearDemoTimers();
+    demoAutoPlayRef.current = false;
     const prepared = {
       ...stateRef.current,
+      hasPassedLanding: true,
       role: 'owner',
       draftBill: [],
       pendingAction: null,
     };
     stateRef.current = prepared;
     setState(prepared);
+    setSettingsOpen(false);
     setActiveScreen('home');
-    executeDemoStep(0);
+    setDemoChat({
+      stepIndex: 0,
+      phase: 'thinking',
+      autoPlay: false,
+      messages: [],
+    });
+    startDemoStep(0);
     voice.refocusInput();
   };
 
   const handleNextDemoStep = () => {
-    stopDemoTimer();
-    if (demoIndex === null) return;
-    if (demoIndex >= DEMO_STEPS.length - 1) {
-      setDemoIndex(null);
+    if (!demoChat || demoChat.phase === 'thinking') return;
+    clearDemoTimers();
+    if (demoChat.stepIndex >= DEMO_STEPS.length - 1) {
+      demoAutoPlayRef.current = false;
+      setDemoChat(null);
     } else {
-      executeDemoStep(demoIndex + 1);
+      startDemoStep(demoChat.stepIndex + 1);
+    }
+    voice.refocusInput();
+  };
+
+  const handleToggleDemoAutoPlay = () => {
+    if (!demoChat) return;
+    const nextAuto = !demoChat.autoPlay;
+    demoAutoPlayRef.current = nextAuto;
+    setDemoChat((prev) => (prev ? { ...prev, autoPlay: nextAuto } : null));
+
+    if (!nextAuto) {
+      if (demoAutoTimerRef.current) {
+        clearTimeout(demoAutoTimerRef.current);
+        demoAutoTimerRef.current = null;
+      }
+    } else if (
+      demoChat.phase === 'done' &&
+      demoChat.stepIndex < DEMO_STEPS.length - 1
+    ) {
+      demoAutoTimerRef.current = setTimeout(() => {
+        startDemoStep(demoChat.stepIndex + 1);
+      }, DEMO_AUTOPLAY_WAIT_MS);
     }
     voice.refocusInput();
   };
 
   const handleStopDemo = () => {
-    stopDemoTimer();
-    setDemoIndex(null);
+    clearDemoTimers();
+    demoAutoPlayRef.current = false;
+    setDemoChat(null);
     voice.refocusInput();
   };
 
   const handleNavigate = (screen) => {
+    setSettingsOpen(false);
     if (screen === 'ledger' && stateRef.current.role !== 'owner') {
       presentReply('Please ask the owner', stateRef.current.language);
       voice.refocusInput();
@@ -248,6 +371,43 @@ export default function App() {
     }
     setActiveScreen(screen);
   };
+
+  const handleContinueGuest = () => {
+    const next = enterAppAsGuest(stateRef.current);
+    stateRef.current = next;
+    setState(next);
+    setActiveScreen('home');
+  };
+
+  const handleSaveProfile = (ownerName, shopName) => {
+    const next = saveLocalProfileState(stateRef.current, ownerName, shopName);
+    stateRef.current = next;
+    setState(next);
+    setActiveScreen('home');
+  };
+
+  const handleReturnToLanding = () => {
+    clearDemoTimers();
+    demoAutoPlayRef.current = false;
+    setDemoChat(null);
+    setSettingsOpen(false);
+    const next = returnToLandingScreen(stateRef.current);
+    stateRef.current = next;
+    setState(next);
+  };
+
+  if (!state.hasPassedLanding) {
+    return (
+      <LandingScreen
+        language={state.language}
+        profile={state.profile}
+        onLanguageChange={handleLanguageChange}
+        onContinueGuest={handleContinueGuest}
+        onSaveProfile={handleSaveProfile}
+        onTryDemo={handleStartDemo}
+      />
+    );
+  }
 
   return (
     <div
@@ -258,7 +418,9 @@ export default function App() {
           e.target.tagName !== 'BUTTON' &&
           e.target.tagName !== 'TEXTAREA' &&
           e.target.tagName !== 'SELECT' &&
-          e.target.tagName !== 'OPTION'
+          e.target.tagName !== 'OPTION' &&
+          e.target.tagName !== 'INPUT' &&
+          e.target.tagName !== 'A'
         ) {
           voice.refocusInput();
         }
@@ -267,13 +429,113 @@ export default function App() {
       <header className="app-header">
         <div className="header-top">
           <div>
-            <h1 className="brand-title">ShopTalk</h1>
-            <p className="brand-tagline">Speak your bills. Track your udhaar.</p>
+            <div className="header-brand-row">
+              <h1 className="brand-title">ShopTalk</h1>
+              <button
+                type="button"
+                className="header-home-link"
+                onClick={handleReturnToLanding}
+                aria-label="Return to welcome page"
+              >
+                Home
+              </button>
+            </div>
+            {state.profile?.shopName ? (
+              <p className="brand-tagline">
+                {state.profile.shopName}
+                {state.profile.ownerName ? ` · ${state.profile.ownerName}` : ''}
+              </p>
+            ) : (
+              <p className="brand-tagline">Speak your bills. Track your udhaar.</p>
+            )}
           </div>
-          <span className="role-badge">
-            {state.role === 'owner' ? 'Owner' : 'Staff'}
-          </span>
+
+          <div className="header-controls">
+            <select
+              aria-label="Language"
+              className="header-lang-select"
+              value={state.language}
+              onChange={(e) => handleLanguageChange(e.target.value)}
+            >
+              {LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.label}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              className="header-settings-btn"
+              aria-expanded={settingsOpen}
+              aria-label="Role and voice settings"
+              onClick={() => {
+                setSettingsOpen((open) => !open);
+                voice.refocusInput();
+              }}
+            >
+              {state.role === 'owner' ? labels.owner : labels.staff} ▾
+            </button>
+          </div>
         </div>
+
+        {settingsOpen && (
+          <div className="header-settings-panel" aria-label="Settings">
+            <div className="settings-group">
+              <span className="settings-label">Role:</span>
+              <div className="settings-role-row">
+                <button
+                  type="button"
+                  className={`settings-role-btn ${
+                    state.role === 'owner' ? 'settings-role-btn-active' : ''
+                  }`}
+                  onClick={() => handleRoleChange('owner')}
+                >
+                  {labels.owner}
+                </button>
+                <button
+                  type="button"
+                  className={`settings-role-btn ${
+                    state.role === 'staff' ? 'settings-role-btn-active' : ''
+                  }`}
+                  onClick={() => handleRoleChange('staff')}
+                >
+                  {labels.staff}
+                </button>
+              </div>
+            </div>
+
+            <div className="settings-row">
+              <label htmlFor="header-pause-select" className="settings-label">
+                Auto-send pause:
+              </label>
+              <select
+                id="header-pause-select"
+                className="pause-select"
+                value={state.autoSubmitMs}
+                onChange={(e) => handleAutoSubmitChange(Number(e.target.value))}
+              >
+                {AUTO_SUBMIT_OPTIONS.map((opt) => (
+                  <option key={opt.ms} value={opt.ms}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button
+              type="button"
+              className="settings-undo-btn"
+              onClick={() => {
+                runCommand('undo');
+                setSettingsOpen(false);
+                voice.refocusInput();
+              }}
+            >
+              {labels.undo} Last Action
+            </button>
+          </div>
+        )}
       </header>
 
       <main className="app-main">
@@ -285,10 +547,7 @@ export default function App() {
             replyText={replyText}
             localizedReply={localizedReply}
             geminiEnabled={geminiEnabled}
-            demoIndex={demoIndex}
-            onRoleChange={handleRoleChange}
-            onLanguageChange={handleLanguageChange}
-            onAutoSubmitChange={handleAutoSubmitChange}
+            demoChat={demoChat}
             onCommand={(cmd) => {
               runCommand(cmd);
               voice.refocusInput();
@@ -297,6 +556,7 @@ export default function App() {
             onSelectPayment={handleSelectPayment}
             onStartDemo={handleStartDemo}
             onNextDemoStep={handleNextDemoStep}
+            onToggleDemoAutoPlay={handleToggleDemoAutoPlay}
             onStopDemo={handleStopDemo}
             onOpenBill={() => setActiveScreen('bill')}
           />
@@ -310,7 +570,6 @@ export default function App() {
             replyText={replyText}
             localizedReply={localizedReply}
             geminiEnabled={geminiEnabled}
-            onAutoSubmitChange={handleAutoSubmitChange}
             onCommand={(cmd) => {
               runCommand(cmd);
               voice.refocusInput();

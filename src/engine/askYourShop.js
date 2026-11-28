@@ -36,9 +36,17 @@ export function computeTodaySummary(ledger) {
   let cashTotal = 0;
   let upiTotal = 0;
   let udhaarTotal = 0;
+  let ownerBillCount = 0;
+  let staffBillCount = 0;
 
   for (const bill of todayBills) {
     salesTotal += bill.total;
+    if (bill.createdByRole === 'staff') {
+      staffBillCount += 1;
+    } else {
+      // Legacy bills without createdByRole count as owner
+      ownerBillCount += 1;
+    }
     if (bill.paymentMode === 'cash') cashTotal += bill.total;
     if (bill.paymentMode === 'upi') upiTotal += bill.total;
     if (bill.paymentMode === 'udhaar') udhaarTotal += bill.total;
@@ -52,6 +60,8 @@ export function computeTodaySummary(ledger) {
     upiTotal: Math.round(upiTotal * 100) / 100,
     udhaarTotal: Math.round(udhaarTotal * 100) / 100,
     billCount: todayBills.length,
+    ownerBillCount,
+    staffBillCount,
     paymentsCollected: Math.round(paymentsCollected * 100) / 100,
   };
 }
@@ -72,7 +82,19 @@ export function answerShopQuestion(rawQuestion, state) {
     return { status: 'answered', reply: "I don't have that data." };
   }
 
-  // 1. Today's sales & payment split ("Aaj kitna bika?", "sales today", "kitna sale")
+  // 1a. Today's bill count with owner/staff split ("how many bills today", "kitne bill bane aaj")
+  if (
+    /(how many bills|kitne bill|bill bane|today bills|bills today)/.test(norm) ||
+    (/(aaj|today|innaikku|eroju|ivattu)/.test(norm) && /\bbills?\b/.test(norm))
+  ) {
+    const summary = computeTodaySummary(state.ledger);
+    return {
+      status: 'answered',
+      reply: `${summary.billCount} bills today: ${summary.ownerBillCount} by Owner, ${summary.staffBillCount} by Counter Staff.`,
+    };
+  }
+
+  // 1b. Today's sales & payment split ("Aaj kitna bika?", "sales today", "kitna sale")
   if (
     /(aaj|today|innaikku|intha naal|eroju|ivattu|innathe)/.test(norm) &&
     /(bika|sale|sales|sold|total|kamaai|vyapar|collection|split)/.test(norm)

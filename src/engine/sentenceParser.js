@@ -36,9 +36,9 @@ export function splitBillingChunks(rawText) {
   const norm = normalizeText(rawText);
   if (!norm) return [];
 
-  // Replace comma/conjunction separators first
+  // Replace comma/conjunction/sentence-period separators (keep decimal dots like 1.5)
   const primaryParts = rawText
-    .split(/[,;\n]+|\b(?:and|aur|plus|also|matrum|mattu|mariyu|pinne)\b/i)
+    .split(/[,;\n]+|(?<!\d)\.(?!\d)|\b(?:and|aur|plus|also|matrum|mattu|mariyu|pinne)\b/i)
     .map((p) => p.trim())
     .filter(Boolean);
 
@@ -419,13 +419,17 @@ function parseSetupIntent(rawText) {
 function isAskYourShopQuery(rawText, norm) {
   if (rawText.trim().endsWith('?')) return true;
   if (
-    /^(what|who|which|how|aaj|kitna|show|check|tell|sabse|yesterday|last|profit|business)/.test(
+    /^(what|who|which|how|aaj|kitna|kitne|show|check|tell|sabse|yesterday|last|profit|business)/.test(
       norm
     )
   ) {
     return true;
   }
-  if (/(kitna bika|who owes|running low|low stock|balance|sales today|today sales)/.test(norm)) {
+  if (
+    /(kitna bika|kitne bill|bill bane|bills today|today bills|who owes|running low|low stock|balance|sales today|today sales)/.test(
+      norm
+    )
+  ) {
     return true;
   }
   return false;

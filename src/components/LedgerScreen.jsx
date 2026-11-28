@@ -1,10 +1,17 @@
-import { LANGUAGE_BY_CODE } from '../data/dictionaries.js';
-import { LOW_STOCK_THRESHOLD } from '../data/seedData.js';
+import { buildReminderMessage, LANGUAGE_BY_CODE } from '../data/dictionaries.js';
+import { LOW_STOCK_THRESHOLD, OWNER_PHONE } from '../data/seedData.js';
 import { computeTodaySummary, formatRupees } from '../engine/askYourShop.js';
+import {
+  buildDailyReportMessage,
+  buildSmsLink,
+  buildWhatsAppLink,
+  canSendReminder,
+  sanitizePhoneNumber,
+} from '../utils/links.js';
 
 /**
- * Owner-only Ledger screen showing today's sales split, customer udhaar balances,
- * simulated multilingual reminders, stock levels, learned aliases, and reset control.
+ * Owner-only Ledger screen showing Daily Report + WhatsApp/SMS share links,
+ * customer udhaar balances + app-language reminder links, transactions, stock, and reset.
  */
 export default function LedgerScreen({
   state,
@@ -13,13 +20,40 @@ export default function LedgerScreen({
 }) {
   const summary = computeTodaySummary(state.ledger);
   const aliasEntries = Object.entries(state.learnedAliases || {});
+  const dailyReportMsg = buildDailyReportMessage(summary);
+  const appLangCode = state.language || 'en';
+  const appLangLabel = LANGUAGE_BY_CODE[appLangCode]?.label || 'English';
+
+  // Keep simulated reminder preview synchronized with current app language
+  const previewCustomer = state.lastReminder
+    ? state.customers.find((c) => c.id === state.lastReminder.customerId)
+    : null;
+  const previewMessage = previewCustomer
+    ? buildReminderMessage(previewCustomer, appLangCode)
+    : state.lastReminder?.message || '';
 
   return (
     <div className="screen-content">
-      {/* Today's Sales & Split */}
-      <section className="ledger-card" aria-label="Today's sales breakdown">
-        <h2 className="section-heading">Today&apos;s Sales</h2>
+      {/* Daily Report Card (Owner-only) */}
+      <section className="ledger-card" aria-label="Daily Report">
+        <h2 className="section-heading">Daily Report</h2>
         <div className="sales-total-big">₹{formatRupees(summary.salesTotal)}</div>
+
+        <div className="split-grid">
+          <div className="split-box">
+            <span className="split-label">Total Bills</span>
+            <strong className="split-val">{summary.billCount}</strong>
+          </div>
+          <div className="split-box">
+            <span className="split-label">By Owner</span>
+            <strong className="split-val">{summary.ownerBillCount}</strong>
+          </div>
+          <div className="split-box">
+            <span className="split-label">By Staff</span>
+            <strong className="split-val">{summary.staffBillCount}</strong>
+          </div>
+        </div>
+
         <div className="split-grid">
           <div className="split-box">
             <span className="split-label">Cash</span>
@@ -34,34 +68,99 @@ export default function LedgerScreen({
             <strong className="split-val">₹{formatRupees(summary.udhaarTotal)}</strong>
           </div>
         </div>
+
         {summary.paymentsCollected > 0 && (
           <p className="ledger-subnote">
             Udhaar payments collected today: ₹{formatRupees(summary.paymentsCollected)}
           </p>
         )}
+
+        <div className="link-btn-row">
+          <a
+            className="link-action-btn link-whatsapp-btn"
+            href={buildWhatsAppLink(OWNER_PHONE, dailyReportMsg)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Send report on WhatsApp
+          </a>
+          <a
+            className="link-action-btn link-sms-btn"
+            href={buildSmsLink(OWNER_PHONE, dailyReportMsg)}
+          >
+            Send report by SMS
+          </a>
+        </div>
       </section>
 
-      {/* Customer Dues & Simulated Reminders */}
+      {/* Customer Dues & App-Language Reminder Links */}
       <section className="ledger-card" aria-label="Customer dues">
         <h2 className="section-heading">Customer Udhaar Dues</h2>
         <div className="customer-list">
           {state.customers.map((cust) => {
-            const langName = LANGUAGE_BY_CODE[cust.preferredLang]?.label || 'English';
+            const reminderText = buildReminderMessage(cust, appLangCode);
+            const hasPhone = Boolean(sanitizePhoneNumber(cust.phone));
+            const hasDue = canSendReminder(cust);
+
             return (
-              <div key={cust.id} className="customer-row">
-                <div>
-                  <div className="customer-name">{cust.name}</div>
-                  <div className="customer-meta">
-                    Balance: <strong>₹{formatRupees(cust.balance)}</strong> · {langName}
+              <div key={cust.id} className="customer-row-block">
+                <div className="customer-top-row">
+                  <div>
+                    <div className="customer-name">{cust.name}</div>
+                    <div className="customer-meta">
+                      Balance: <strong>₹{formatRupees(cust.balance)}</strong>
+                      {hasPhone ? ` · ${cust.phone}` : ''}
+                    </div>
                   </div>
+                  <button
+                    type="button"
+                    className="reminder-btn"
+                    disabled={!hasDue}
+                    onClick={() => onSendReminder(cust.id)}
+                  >
+                    Send reminder to {cust.name}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="reminder-btn"
-                  onClick={() => onSendReminder(cust.id)}
-                >
-                  Send reminder to {cust.name}
-                </button>
+
+                {hasPhone && (
+                  <div className="link-btn-row">
+                    {hasDue ? (
+                      <>
+                        <a
+                          className="link-action-btn link-whatsapp-btn"
+                          href={buildWhatsAppLink(cust.phone, reminderText)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Send on WhatsApp
+                        </a>
+                        <a
+                          className="link-action-btn link-sms-btn"
+                          href={buildSmsLink(cust.phone, reminderText)}
+                        >
+                          Send by SMS
+                        </a>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="link-action-btn link-btn-disabled"
+                          disabled
+                        >
+                          Send on WhatsApp
+                        </button>
+                        <button
+                          type="button"
+                          className="link-action-btn link-btn-disabled"
+                          disabled
+                        >
+                          Send by SMS
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}
@@ -70,10 +169,9 @@ export default function LedgerScreen({
         {state.lastReminder && (
           <div className="simulated-reminder" role="status">
             <div className="reminder-header">
-              Simulated Message to {state.lastReminder.customerName} (
-              {LANGUAGE_BY_CODE[state.lastReminder.lang]?.label || 'English'})
+              Message to {state.lastReminder.customerName} ({appLangLabel})
             </div>
-            <p className="reminder-body">{state.lastReminder.message}</p>
+            <p className="reminder-body">{previewMessage}</p>
           </div>
         )}
       </section>
@@ -89,7 +187,8 @@ export default function LedgerScreen({
               <li key={entry.id} className="tx-item">
                 {entry.kind === 'bill' ? (
                   <span>
-                    Bill · {entry.paymentMode.toUpperCase()}
+                    Bill ({entry.createdByRole === 'staff' ? 'Staff' : 'Owner'}) ·{' '}
+                    {entry.paymentMode.toUpperCase()}
                     {entry.customerName ? ` (${entry.customerName})` : ''} —{' '}
                     <strong>₹{formatRupees(entry.total)}</strong>
                   </span>

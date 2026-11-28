@@ -511,13 +511,14 @@ export const UI_LABELS = {
 };
 
 /**
- * Generates a simulated udhaar reminder message in the customer's language.
+ * Generates an udhaar reminder message in the app's active language.
  * Numbers are preserved exactly from plain code.
  */
-export function buildReminderMessage(customer) {
-  const amount = customer.balance;
+export function buildReminderMessage(customer, langCode = 'en') {
+  const rounded = Math.round((Number(customer.balance) + Number.EPSILON) * 100) / 100;
+  const amount = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
   const name = customer.name;
-  switch (customer.preferredLang) {
+  switch (langCode) {
     case 'ta':
       return `வணக்கம் ${name}, உங்கள் ShopTalk கடையில் ரூ.${amount} பாக்கி உள்ளது. வசதியானபோது செலுத்தவும். நன்றி!`;
     case 'te':

@@ -1,15 +1,12 @@
 import { UI_LABELS } from '../data/dictionaries.js';
-import { AUTO_SUBMIT_OPTIONS } from '../utils/storage.js';
 
 /**
  * Shared always-focused Wispr Flow text box, backup Web Speech mic button,
- * configurable auto-submit pause, recognised text banner, reply box, and status notes.
+ * recognised text banner, reply box, and offline/AI status notes.
  */
 export default function VoiceBar({
   language,
   voice,
-  autoSubmitMs,
-  onAutoSubmitChange,
   recognisedText,
   replyText,
   localizedReply,
@@ -54,24 +51,6 @@ export default function VoiceBar({
             Go
           </button>
         </div>
-      </div>
-
-      <div className="pause-config-row">
-        <label htmlFor="pause-select" className="pause-label">
-          Auto-send pause:
-        </label>
-        <select
-          id="pause-select"
-          className="pause-select"
-          value={autoSubmitMs}
-          onChange={(e) => onAutoSubmitChange(Number(e.target.value))}
-        >
-          {AUTO_SUBMIT_OPTIONS.map((opt) => (
-            <option key={opt.ms} value={opt.ms}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
       </div>
 
       {!voice.speechSupported && (

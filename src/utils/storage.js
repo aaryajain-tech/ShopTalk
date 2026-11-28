@@ -27,6 +27,11 @@ function getSafeLocalStorage() {
  */
 export function createInitialState() {
   return {
+    hasPassedLanding: false,
+    profile: {
+      ownerName: '',
+      shopName: '',
+    },
     role: 'owner',
     language: 'en',
     autoSubmitMs: DEFAULT_AUTO_SUBMIT_MS,
@@ -34,7 +39,12 @@ export function createInitialState() {
       ...item,
       aliases: [...item.aliases],
     })),
-    customers: SEED_CUSTOMERS.map((cust) => ({ ...cust })),
+    customers: SEED_CUSTOMERS.map((cust) => ({
+      id: cust.id,
+      name: cust.name,
+      balance: cust.balance,
+      phone: cust.phone,
+    })),
     learnedAliases: {},
     draftBill: [],
     ledger: [],
@@ -97,7 +107,22 @@ export function loadState() {
       Array.isArray(parsed.customers) &&
       parsed.customers.length > 0 &&
       parsed.customers.every(isValidCustomer)
-        ? parsed.customers
+        ? parsed.customers.map((cust) => {
+            const seedMatch = SEED_CUSTOMERS.find((s) => s.id === cust.id);
+            const phone =
+              typeof cust.phone === 'string' && cust.phone.trim()
+                ? cust.phone
+                : seedMatch
+                  ? seedMatch.phone
+                  : '';
+            // Ignore any legacy per-customer language field
+            return {
+              id: cust.id,
+              name: cust.name,
+              balance: cust.balance,
+              phone,
+            };
+          })
         : fresh.customers;
 
     const validAutoSubmitMs =
@@ -106,8 +131,24 @@ export function loadState() {
         ? parsed.autoSubmitMs
         : DEFAULT_AUTO_SUBMIT_MS;
 
+    const validProfile =
+      parsed.profile && typeof parsed.profile === 'object' && !Array.isArray(parsed.profile)
+        ? {
+            ownerName:
+              typeof parsed.profile.ownerName === 'string'
+                ? parsed.profile.ownerName.trim()
+                : '',
+            shopName:
+              typeof parsed.profile.shopName === 'string'
+                ? parsed.profile.shopName.trim()
+                : '',
+          }
+        : fresh.profile;
+
     return {
       ...fresh,
+      hasPassedLanding: Boolean(parsed.hasPassedLanding),
+      profile: validProfile,
       role: parsed.role === 'staff' ? 'staff' : 'owner',
       language:
         typeof parsed.language === 'string' && LANGUAGE_BY_CODE[parsed.language]
@@ -145,6 +186,8 @@ export function saveState(state) {
 
   try {
     const serializable = {
+      hasPassedLanding: Boolean(state.hasPassedLanding),
+      profile: state.profile || { ownerName: '', shopName: '' },
       role: state.role,
       language: state.language,
       autoSubmitMs: state.autoSubmitMs,

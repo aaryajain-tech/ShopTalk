@@ -1,4 +1,5 @@
-import { LANGUAGES, UI_LABELS } from '../data/dictionaries.js';
+import { useEffect, useRef } from 'react';
+import { UI_LABELS } from '../data/dictionaries.js';
 import { DEMO_STEPS } from '../data/demoScript.js';
 import { computeTodaySummary, formatRupees } from '../engine/askYourShop.js';
 import { computeDraftTotal } from '../engine/shopReducer.js';
@@ -6,8 +7,8 @@ import PendingPrompt from './PendingPrompt.jsx';
 import VoiceBar from './VoiceBar.jsx';
 
 /**
- * Primary ShopTalk Home screen with Role Toggle, Language Picker,
- * Today's Total, Always-Focused Wispr Flow Input, Mic Backup, Undo, and Demo Mode.
+ * Simplified Home screen showing only: Today's Total, the always-focused Wispr text box + Mic,
+ * active confirmation prompts (when pending), and Demo Mode (chat transcript).
  */
 export default function HomeScreen({
   state,
@@ -16,57 +17,29 @@ export default function HomeScreen({
   replyText,
   localizedReply,
   geminiEnabled,
-  demoIndex,
-  onRoleChange,
-  onLanguageChange,
-  onAutoSubmitChange,
+  demoChat,
   onCommand,
   onPickCandidate,
   onSelectPayment,
   onStartDemo,
   onNextDemoStep,
+  onToggleDemoAutoPlay,
   onStopDemo,
   onOpenBill,
 }) {
   const labels = UI_LABELS[state.language] || UI_LABELS.en;
   const today = computeTodaySummary(state.ledger);
   const draftTotal = computeDraftTotal(state.draftBill);
-  const activeDemoStep = demoIndex !== null ? DEMO_STEPS[demoIndex] : null;
+  const chatScrollRef = useRef(null);
+
+  useEffect(() => {
+    if (chatScrollRef.current) {
+      chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
+    }
+  }, [demoChat?.messages?.length, demoChat?.phase]);
 
   return (
     <div className="screen-content">
-      {/* Role Toggle (no login) */}
-      <section className="card-row" aria-label="Role switch">
-        <button
-          type="button"
-          className={`toggle-btn ${state.role === 'owner' ? 'toggle-btn-active' : ''}`}
-          onClick={() => onRoleChange('owner')}
-        >
-          {labels.owner}
-        </button>
-        <button
-          type="button"
-          className={`toggle-btn ${state.role === 'staff' ? 'toggle-btn-active' : ''}`}
-          onClick={() => onRoleChange('staff')}
-        >
-          {labels.staff}
-        </button>
-      </section>
-
-      {/* Language Picker */}
-      <section className="lang-picker" aria-label="Language picker">
-        {LANGUAGES.map((lang) => (
-          <button
-            key={lang.code}
-            type="button"
-            className={`lang-btn ${state.language === lang.code ? 'lang-btn-active' : ''}`}
-            onClick={() => onLanguageChange(lang.code)}
-          >
-            {lang.label}
-          </button>
-        ))}
-      </section>
-
       {/* Today's Total + Live Draft Pill */}
       <section className="summary-strip" aria-label="Today summary">
         <div>
@@ -83,8 +56,6 @@ export default function HomeScreen({
       <VoiceBar
         language={state.language}
         voice={voice}
-        autoSubmitMs={state.autoSubmitMs}
-        onAutoSubmitChange={onAutoSubmitChange}
         recognisedText={recognisedText}
         replyText={replyText}
         localizedReply={localizedReply}
@@ -100,39 +71,78 @@ export default function HomeScreen({
         onSelectPayment={onSelectPayment}
       />
 
-      {/* Demo Mode & Undo Controls */}
-      <section className="action-row" aria-label="Quick actions">
-        <button
-          type="button"
-          className="demo-btn"
-          onClick={demoIndex === null ? onStartDemo : onNextDemoStep}
-        >
-          {demoIndex === null
-            ? labels.demoMode
-            : demoIndex < DEMO_STEPS.length - 1
-              ? `Next Demo Step (${demoIndex + 1}/${DEMO_STEPS.length})`
-              : 'Finish Demo'}
+      {/* Demo Mode Trigger or Interactive Demo Chat */}
+      {!demoChat ? (
+        <button type="button" className="demo-btn" onClick={onStartDemo}>
+          {labels.demoMode}
         </button>
+      ) : (
+        <section className="demo-chat-card" aria-label="Demo Mode chat">
+          <div className="demo-chat-header">
+            <span className="demo-step-counter">
+              Step {demoChat.stepIndex + 1} / {DEMO_STEPS.length}
+            </span>
+            <div className="demo-header-actions">
+              <button
+                type="button"
+                className={`demo-auto-btn ${demoChat.autoPlay ? 'demo-auto-btn-on' : ''}`}
+                onClick={onToggleDemoAutoPlay}
+              >
+                {demoChat.autoPlay ? 'Auto: On' : 'Auto: Off'}
+              </button>
+              <button type="button" className="demo-stop-btn" onClick={onStopDemo}>
+                Stop
+              </button>
+            </div>
+          </div>
 
-        <button
-          type="button"
-          className="undo-btn"
-          onClick={() => onCommand('undo')}
-        >
-          {labels.undo}
-        </button>
-      </section>
+          <div ref={chatScrollRef} className="demo-chat-messages" aria-live="polite">
+            {demoChat.messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`chat-bubble-row ${
+                  msg.sender === 'shopkeeper' ? 'chat-row-user' : 'chat-row-bot'
+                }`}
+              >
+                <div
+                  className={`chat-bubble ${
+                    msg.sender === 'shopkeeper' ? 'chat-bubble-user' : 'chat-bubble-bot'
+                  }`}
+                >
+                  <div className="chat-sender">
+                    {msg.sender === 'shopkeeper' ? 'Shopkeeper' : 'ShopTalk'}
+                  </div>
+                  <div className="chat-text">{msg.text}</div>
+                  {msg.localizedText && msg.localizedText !== msg.text && (
+                    <div className="chat-localized">{msg.localizedText}</div>
+                  )}
+                </div>
+              </div>
+            ))}
 
-      {activeDemoStep && (
-        <section className="demo-panel" aria-label="Demo script progress">
-          <div className="demo-panel-header">
-            <strong>{activeDemoStep.title}</strong>
-            <button type="button" className="demo-stop-btn" onClick={onStopDemo}>
-              Stop Demo
+            {demoChat.phase === 'thinking' && (
+              <div className="chat-bubble-row chat-row-bot">
+                <div className="chat-bubble chat-bubble-bot chat-thinking">
+                  ShopTalk replying…
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="demo-chat-footer">
+            <button
+              type="button"
+              className="demo-next-btn"
+              disabled={demoChat.phase === 'thinking'}
+              onClick={onNextDemoStep}
+            >
+              {demoChat.phase === 'thinking'
+                ? 'Wait 1.5s…'
+                : demoChat.stepIndex < DEMO_STEPS.length - 1
+                  ? 'Next'
+                  : 'Finish Demo'}
             </button>
           </div>
-          <div className="demo-command">Spoken: &ldquo;{activeDemoStep.command}&rdquo;</div>
-          <div className="demo-note">{activeDemoStep.note}</div>
         </section>
       )}
     </div>

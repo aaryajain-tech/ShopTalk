@@ -14,7 +14,6 @@ export default function BillScreen({
   replyText,
   localizedReply,
   geminiEnabled,
-  onAutoSubmitChange,
   onCommand,
   onPickCandidate,
   onSelectPayment,
@@ -26,8 +25,6 @@ export default function BillScreen({
       <VoiceBar
         language={state.language}
         voice={voice}
-        autoSubmitMs={state.autoSubmitMs}
-        onAutoSubmitChange={onAutoSubmitChange}
         recognisedText={recognisedText}
         replyText={replyText}
         localizedReply={localizedReply}

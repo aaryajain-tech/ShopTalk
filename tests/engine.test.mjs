@@ -228,7 +228,8 @@ test('owner fuzzy alias learning, amount over Rs5000 guard, reminder, and unclea
   s = res.nextState;
   assert.equal(computeDraftTotal(s.draftBill), 180);
 
-  // Simulated reminder in Deepak's language (Hindi)
+  // Simulated reminder in app language (Hindi)
+  s = { ...s, language: 'hi' };
   res = runVoice(s, 'send reminder to Deepak');
   s = res.nextState;
   assert.equal(s.lastReminder.customerName, 'Deepak');
