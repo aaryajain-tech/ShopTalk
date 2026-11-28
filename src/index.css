@@ -16,14 +16,15 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--coconut-cream);
-  color: var(--leaf-green-dark);
+  background-color: #0c0e0d;
+  color: #fffce1;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
 }
 
 #root {
+  width: 100%;
   min-height: 100dvh;
   display: flex;
   justify-content: center;
@@ -303,10 +304,12 @@ button {
 }
 
 @keyframes mic-pulse {
+
   0%,
   100% {
     transform: scale(1);
   }
+
   50% {
     transform: scale(1.05);
   }
@@ -1064,4 +1067,3 @@ button {
   grid-template-columns: 2fr 1fr;
   gap: 8px;
 }
-

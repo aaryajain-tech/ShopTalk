@@ -1,0 +1,1333 @@
+/* ==========================================================================
+   GSAP DESIGN SYSTEM — LANDING PAGE
+   Theme: Indian Kirana & South Indian Vyapar Palette on Dark Obsidian Stage
+   Auspicious, Classy, Minimal, High-Contrast & Tactile
+   ========================================================================== */
+
+/* 1. Typography: Local PP Mori + Plus Jakarta Sans */
+@font-face {
+  font-family: 'PP Mori';
+  src: url('/fonts/PPMori-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PP Mori';
+  src: url('/fonts/PPMori-SemiBold.otf') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ========================================================================
+     Kirana & South Indian Vyapar Color Palette
+     ======================================================================== */
+  /* Obsidian Temple Canvas */
+  --color-just-black: #0c0e0d;
+  /* Raw Chandan (Sandalwood) & Malligai (Jasmine) Cream */
+  --color-surface-cream: #fffce1;
+  /* Muted Brass & Incense Ash */
+  --color-surface-50: #8a8b7f;
+  /* Antique Brass Hairlines */
+  --color-surface-25: #383a34;
+  /* Deep Teak / Cardboard Panel */
+  --color-off-black: #151816;
+
+  /* 1. Vetrilai (Betel Leaf) & Cardamom Green — Voice Speed & Prosperity */
+  --color-shockingly-green: #00e874;
+  --gradient-shockingly-green: linear-gradient(114.41deg, #00e874 15%, #9fff80 75%);
+  --color-light-green: #9fff80;
+  --color-core-green: #dcfce7;
+
+  /* 2. Manjal / Haldi (Turmeric Gold) — Auspicious Shubh Labh & Security */
+  --color-turmeric-gold: #ffbe1a;
+  --gradient-turmeric: linear-gradient(114.41deg, #ffbe1a 20%, #ffe072 80%);
+
+  /* 3. Genda Phool (Marigold Orange) — Fresh Morning Bazaar Energy */
+  --color-orangey: #ff7700;
+  --color-marigold: #ff8811;
+
+  /* 4. Kumkum / Sindoor Ruby — Traditional Bahi-Khata Red & Credit Recovery */
+  --color-pink: #ff3d5a;
+  --color-kumkum-soft: #ffb8c4;
+  --color-lipstick-pink: #e11d48;
+
+  /* 5. Neelam / Nilam Cobalt Blue — 6 South Indian & Bharat Languages */
+  --color-blue: #00d2ff;
+  --color-nilam: #0284c7;
+
+  /* 6. Temple Lotus Violet — Dukaan AI & Vyapar Wisdom */
+  --color-lilac: #c084fc;
+
+  /* Surfaces */
+  --surface-canvas: var(--color-just-black);
+  --surface-nested: var(--color-off-black);
+  --surface-highlight: rgba(255, 252, 225, 0.05);
+  --glass-bg: rgba(12, 14, 13, 0.85);
+
+  /* Typography */
+  --font-mori: 'PP Mori', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-jakarta: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Type Scale */
+  --text-caption: 14px;
+  --leading-caption: 1.4;
+  --tracking-caption: -0.14px;
+
+  --text-body-sm: 16px;
+  --leading-body-sm: 1.25;
+  --tracking-body-sm: 0px;
+
+  --text-body: 18px;
+  --leading-body: 1.45;
+  --tracking-body: 0px;
+
+  --text-body-lg: 21px;
+  --leading-body-lg: 1.35;
+  --tracking-body-lg: -0.2px;
+
+  --text-subheading: clamp(22px, 3vw, 32px);
+  --leading-subheading: 1.15;
+  --tracking-subheading: -0.34px;
+
+  --text-heading-sm: clamp(28px, 3.8vw, 42px);
+  --leading-heading-sm: 1.12;
+  --tracking-heading-sm: -0.44px;
+
+  --text-heading: clamp(36px, 5vw, 56px);
+  --leading-heading: 1.08;
+  --tracking-heading: -0.66px;
+
+  --text-display: clamp(48px, 7vw, 104px);
+  --leading-display: 0.95;
+  --tracking-display: -0.025em;
+
+  /* Layout & Spacing */
+  --page-max-width: 1280px;
+  --section-gap: clamp(60px, 8vw, 100px);
+  --radius-card: 14px;
+  --radius-pill: 100px;
+  --radius-circle: 9999px;
+}
+
+/* Light / Daylight Mode (Chalkboard Inverted for Bright Daylight) */
+[data-theme="light"] {
+  --color-just-black: #f7f5ea;
+  --color-surface-cream: #121513;
+  --color-surface-50: #60625a;
+  --color-surface-25: #d6d2be;
+  --color-off-black: #eae6d3;
+
+  --color-shockingly-green: #058f45;
+  --gradient-shockingly-green: linear-gradient(114.41deg, #058f45 15%, #24b865 75%);
+  --color-light-green: #109448;
+  --color-turmeric-gold: #b87c00;
+  --color-orangey: #c95100;
+  --color-pink: #d9183b;
+  --color-blue: #00769e;
+  --color-lilac: #6d42c7;
+
+  --surface-canvas: var(--color-just-black);
+  --surface-nested: var(--color-off-black);
+  --surface-highlight: rgba(18, 21, 19, 0.04);
+  --glass-bg: rgba(247, 245, 234, 0.88);
+}
+
+/* Base Stage */
+.gsap-landing-stage {
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--surface-canvas);
+  color: var(--color-surface-cream);
+  font-family: var(--font-jakarta);
+  overflow-x: hidden;
+  position: relative;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.gsap-landing-stage * {
+  box-sizing: border-box;
+}
+
+/* Glowing Cursor Spotlight Follower */
+.cursor-spotlight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 450px;
+  height: 450px;
+  margin-left: -225px;
+  margin-top: -225px;
+  border-radius: var(--radius-circle);
+  background: radial-gradient(circle, rgba(0, 232, 116, 0.1) 0%, rgba(255, 190, 26, 0.05) 45%, transparent 70%);
+  pointer-events: none;
+  z-index: 2;
+  filter: blur(40px);
+  will-change: transform;
+}
+
+/* Container */
+.gsap-container {
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (max-width: 768px) {
+  .gsap-container {
+    padding: 0 16px;
+  }
+}
+
+/* ==========================================================================
+   2. Typography Scroll Pop-Up Kinetic Engine
+   ========================================================================== */
+.word-pop-wrap {
+  display: inline-block;
+  overflow: visible;
+}
+
+.word-pop {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity, filter;
+  white-space: pre;
+}
+
+/* 3. Top Infinite Marquee Strip */
+.announcement-banner {
+  width: 100%;
+  background: var(--surface-nested);
+  border-bottom: 1px solid var(--color-surface-25);
+  padding: 9px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+  z-index: 95;
+  display: flex;
+}
+
+.marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  flex-shrink: 0;
+  animation: marqueeScroll 32s linear infinite;
+  will-change: transform;
+}
+
+.announcement-banner:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mori);
+  font-size: 13.5px;
+  letter-spacing: -0.01em;
+  color: var(--color-surface-cream);
+}
+
+.marquee-tag {
+  color: var(--color-turmeric-gold);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  background: rgba(255, 190, 26, 0.12);
+  border: 1px solid rgba(255, 190, 26, 0.28);
+  border-radius: 100px;
+}
+
+.marquee-text {
+  font-weight: 600;
+  color: var(--color-surface-cream);
+}
+
+.marquee-dot {
+  color: var(--color-shockingly-green);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+/* 4. Navigation Header */
+.gsap-nav-header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--color-surface-25);
+}
+
+.gsap-nav-inner {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+/* Logo & Wordmark */
+.shoptalk-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.shoptalk-logo-svg {
+  flex-shrink: 0;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.shoptalk-logo-wrap:hover .shoptalk-logo-svg {
+  transform: rotate(8deg) scale(1.08);
+}
+
+.logo-pill-bg {
+  fill: var(--surface-nested);
+}
+
+.shoptalk-wordmark {
+  font-family: var(--font-mori);
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  color: var(--color-surface-cream);
+  font-weight: 600;
+}
+
+.wordmark-shop {
+  font-weight: 400;
+  opacity: 0.95;
+}
+
+.wordmark-talk {
+  font-weight: 600;
+}
+
+/* Nav CTA Group (Moved from Hero to Header) */
+.gsap-nav-cta-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 990px) {
+  .gsap-nav-cta-group {
+    display: none;
+  }
+}
+
+.nav-cta-pill {
+  font-size: 13.5px !important;
+  padding: 8px 16px !important;
+  border-radius: var(--radius-pill);
+  line-height: 1.1;
+  font-weight: 600;
+}
+
+/* Hero Feature Quick-Jump Pills (Moved from Header to Hero) */
+.hero-feature-pills {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.hero-feature-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-nested);
+  border: 1px solid var(--color-surface-25);
+  border-radius: var(--radius-pill);
+  color: var(--color-surface-cream);
+  font-family: var(--font-mori);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 11px 20px;
+  text-decoration: none;
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  white-space: nowrap;
+}
+
+.hero-feature-pill:hover {
+  border-color: var(--color-turmeric-gold);
+  color: var(--color-turmeric-gold);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 4px 20px rgba(255, 190, 26, 0.15);
+}
+
+/* Nav Menu Links */
+.gsap-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+@media (max-width: 960px) {
+  .gsap-nav-links {
+    display: none;
+  }
+}
+
+.ghost-nav-link {
+  font-family: var(--font-mori);
+  font-size: var(--text-body-sm);
+  color: var(--color-surface-50);
+  text-decoration: none;
+  padding: 6px 4px;
+  transition: color 0.2s ease, transform 0.2s ease;
+  cursor: pointer;
+  background: none;
+  border: none;
+  display: inline-block;
+}
+
+.ghost-nav-link:hover {
+  color: var(--color-surface-cream);
+  transform: translateY(-1px);
+}
+
+/* Nav Right Controls */
+.gsap-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Theme Toggle Pill */
+.ghost-icon-pill {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-circle);
+  border: 1px solid var(--color-surface-25);
+  background: transparent;
+  color: var(--color-surface-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ghost-icon-pill:hover {
+  border-color: var(--color-turmeric-gold);
+  color: var(--color-turmeric-gold);
+  transform: scale(1.05);
+}
+
+/* Ghost Language Select Pill */
+.ghost-lang-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 1px solid var(--color-surface-25);
+  border-radius: var(--radius-pill);
+  color: var(--color-surface-cream);
+  font-family: var(--font-mori);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 16px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.ghost-lang-select:hover,
+.ghost-lang-select:focus {
+  border-color: var(--color-surface-cream);
+}
+
+.ghost-lang-select option {
+  background: var(--color-just-black);
+  color: var(--color-surface-cream);
+}
+
+/* 5. Buttons (GSAP Ghost Pill System with Spring Motion) */
+.ghost-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: transparent;
+  border: 1px solid var(--color-surface-cream);
+  border-radius: var(--radius-pill);
+  color: var(--color-surface-cream);
+  font-family: var(--font-mori);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.05;
+  padding: 14px 24px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease;
+  white-space: nowrap;
+}
+
+.ghost-pill-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-2px) scale(1.02);
+  border-color: var(--color-turmeric-gold);
+  color: var(--color-turmeric-gold);
+}
+
+.ghost-pill-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Gradient-Stroked Primary CTA Pill with Vetrilai Green Glow */
+.gradient-cta-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: transparent;
+  border-radius: var(--radius-pill);
+  color: var(--color-surface-cream);
+  font-family: var(--font-mori);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.05;
+  padding: 14px 26px;
+  cursor: pointer;
+  text-decoration: none;
+  border: 2px solid transparent;
+  background-image: linear-gradient(var(--surface-canvas), var(--surface-canvas)), var(--gradient-shockingly-green);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: 0 0 24px rgba(0, 232, 116, 0.2);
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+}
+
+.gradient-cta-pill:hover {
+  opacity: 0.95;
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 0 35px rgba(0, 232, 116, 0.4);
+}
+
+.ghost-pill-sm {
+  font-size: 14px;
+  padding: 9px 16px;
+}
+
+/* ==========================================================================
+   6. Hero Stage & Live Animated Voice Terminal Simulator
+   ========================================================================== */
+.hero-stage {
+  padding: clamp(48px, 7vw, 84px) 0 clamp(40px, 6vw, 72px);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: clamp(32px, 5vw, 64px);
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 980px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+}
+
+/* Auspicious Ambient Lighting Orbs (Turmeric, Vetrilai & Nilam) */
+.ambient-hero-orb {
+  position: absolute;
+  top: 5%;
+  right: -5%;
+  width: clamp(300px, 45vw, 600px);
+  height: clamp(300px, 45vw, 600px);
+  border-radius: var(--radius-circle);
+  background: radial-gradient(circle, rgba(0, 232, 116, 0.18) 0%, rgba(255, 190, 26, 0.12) 40%, rgba(0, 210, 255, 0.08) 70%, transparent 85%);
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform;
+}
+
+.ambient-hero-orb-2 {
+  position: absolute;
+  top: 40%;
+  left: -8%;
+  width: clamp(240px, 35vw, 450px);
+  height: clamp(240px, 35vw, 450px);
+  border-radius: var(--radius-circle);
+  background: radial-gradient(circle, rgba(255, 119, 0, 0.14) 0%, rgba(255, 61, 90, 0.09) 50%, transparent 80%);
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform;
+}
+
+.hero-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Curly-Bracket Annotation */
+.curly-annotation {
+  font-family: var(--font-mori);
+  font-size: var(--text-body);
+  font-weight: 400;
+  color: var(--color-surface-cream);
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.curly-annotation span {
+  color: var(--color-turmeric-gold);
+  font-weight: 600;
+}
+
+/* Display Headline */
+.hero-headline {
+  font-family: var(--font-mori);
+  font-size: var(--text-display);
+  font-weight: 600;
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-surface-cream);
+  margin: 0;
+  text-transform: none;
+}
+
+.hero-headline-line {
+  display: block;
+}
+
+.hero-headline-accent {
+  background: var(--gradient-shockingly-green);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-subhead {
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+  color: var(--color-surface-50);
+  max-width: 680px;
+  margin: 0;
+  font-weight: 400;
+}
+
+.hero-subhead strong {
+  color: var(--color-surface-cream);
+  font-weight: 600;
+}
+
+/* Hero CTA Row */
+.hero-cta-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   LIVE INTERACTIVE HERO SIMULATOR TERMINAL
+   ========================================================================== */
+.hero-sim-card {
+  background: var(--surface-nested);
+  border: 1px solid var(--color-surface-25);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(0, 232, 116, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s ease;
+}
+
+.hero-sim-card:hover {
+  border-color: var(--color-turmeric-gold);
+}
+
+.sim-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-surface-25);
+  padding-bottom: 14px;
+}
+
+.sim-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sim-badge-live {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--color-shockingly-green);
+  background: rgba(0, 232, 116, 0.12);
+  border: 1px solid rgba(0, 232, 116, 0.3);
+  padding: 3px 8px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sim-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-circle);
+  background: var(--color-shockingly-green);
+  animation: pulseMic 1.5s infinite;
+}
+
+.sim-store-name {
+  font-family: var(--font-mori);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-surface-cream);
+}
+
+/* Audio Visualizer Equalizer Waves */
+.sim-equalizer-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 24px;
+}
+
+.sim-eq-bar {
+  width: 3px;
+  background: var(--color-shockingly-green);
+  border-radius: 2px;
+  will-change: height;
+  transition: height 0.15s ease;
+}
+
+/* Speech Bubble Prompt */
+.sim-speech-bubble {
+  background: var(--color-just-black);
+  border: 1px solid var(--color-surface-25);
+  border-radius: 10px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 70px;
+  justify-content: center;
+}
+
+.sim-speaker-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-turmeric-gold);
+  letter-spacing: 0.04em;
+}
+
+.sim-speech-text {
+  font-family: var(--font-mori);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-surface-cream);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sim-cursor-caret {
+  display: inline-block;
+  width: 2px;
+  height: 18px;
+  background: var(--color-shockingly-green);
+  animation: blinkCaret 0.9s infinite;
+}
+
+@keyframes blinkCaret {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Simulated Printed Receipt */
+.sim-receipt-box {
+  background: rgba(255, 252, 225, 0.03);
+  border: 1px dashed var(--color-surface-25);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.receipt-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--color-surface-50);
+}
+
+.receipt-item-name {
+  color: var(--color-surface-cream);
+  font-weight: 600;
+}
+
+.receipt-item-price {
+  font-family: monospace;
+  font-weight: 700;
+  color: var(--color-surface-cream);
+}
+
+.receipt-divider {
+  height: 1px;
+  background: var(--color-surface-25);
+}
+
+.receipt-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--color-surface-cream);
+}
+
+.receipt-total-val {
+  font-size: 20px;
+  color: var(--color-turmeric-gold);
+  font-family: monospace;
+}
+
+/* Sim Action Buttons */
+.sim-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.sim-trigger-btn {
+  background: var(--surface-highlight);
+  border: 1px solid var(--color-surface-25);
+  border-radius: var(--radius-pill);
+  color: var(--color-surface-cream);
+  font-family: var(--font-mori);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.sim-trigger-btn:hover {
+  border-color: var(--color-shockingly-green);
+  color: var(--color-shockingly-green);
+  transform: translateY(-1px);
+}
+
+.sim-trigger-btn-active {
+  background: rgba(0, 232, 116, 0.12);
+  border-color: var(--color-shockingly-green);
+  color: var(--color-shockingly-green);
+}
+
+/* 7. Hairline Section Divider */
+.hairline-divider {
+  width: 100%;
+  height: 1px;
+  background-color: var(--color-surface-25);
+  border: none;
+  margin: 0;
+}
+
+/* ==========================================================================
+   8. Kirana Feature Blocks (Two-Column Layout with 3D Tilt)
+   ========================================================================== */
+.tool-feature-block {
+  padding: var(--section-gap) 0;
+  position: relative;
+}
+
+.tool-row-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.18fr;
+  align-items: center;
+  gap: clamp(36px, 6vw, 84px);
+}
+
+.tool-row-reverse {
+  grid-template-columns: 1.18fr 1fr;
+}
+
+.tool-row-reverse .tool-visual-col {
+  order: 2;
+}
+
+.tool-row-reverse .tool-info-col {
+  order: 1;
+}
+
+@media (max-width: 880px) {
+
+  .tool-row-grid,
+  .tool-row-reverse {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .tool-row-reverse .tool-visual-col {
+    order: 1;
+  }
+
+  .tool-row-reverse .tool-info-col {
+    order: 2;
+  }
+}
+
+/* 3D Soft Lighting Shapes with Dynamic Cursor Glow */
+.tool-visual-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1000px;
+}
+
+.tool-3d-canvas {
+  width: 100%;
+  max-width: 480px;
+  height: 380px;
+  border-radius: 24px;
+  background: var(--surface-nested);
+  border: 1px solid var(--color-surface-25);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+
+.tool-3d-canvas:hover {
+  border-color: var(--color-surface-cream);
+}
+
+/* 3D Domes with South Indian Kirana Mineral Tints */
+.shape-dome {
+  width: 240px;
+  height: 240px;
+  border-radius: var(--radius-circle);
+  position: relative;
+  transition: transform 0.4s ease;
+}
+
+/* 1. Vetrilai Betel Green Dome */
+.shape-dome-green {
+  background: radial-gradient(circle at 35% 35%, #9fff80 0%, #00e874 45%, #034f24 90%);
+  box-shadow: inset 0 -12px 30px rgba(0, 0, 0, 0.7), 0 20px 50px rgba(0, 232, 116, 0.28);
+}
+
+/* 2. Kumkum & Bahi-Khata Red Dome */
+.shape-dome-pink {
+  background: radial-gradient(circle at 35% 35%, #ffe4e8 0%, #ff3d5a 45%, #660517 90%);
+  box-shadow: inset 0 -12px 30px rgba(0, 0, 0, 0.7), 0 20px 50px rgba(255, 61, 90, 0.28);
+}
+
+/* 3. Neelam Coastal Blue Dome */
+.shape-dome-blue {
+  background: radial-gradient(circle at 35% 35%, #dcf8ff 0%, #00d2ff 50%, #00364d 90%);
+  box-shadow: inset 0 -12px 30px rgba(0, 0, 0, 0.7), 0 20px 50px rgba(0, 210, 255, 0.28);
+}
+
+/* 4. Manjal Haldi Gold & Marigold Dome */
+.shape-dome-orange {
+  background: radial-gradient(circle at 35% 35%, #fff2b8 0%, #ffbe1a 45%, #ff7700 80%, #522000 95%);
+  box-shadow: inset 0 -12px 30px rgba(0, 0, 0, 0.7), 0 20px 50px rgba(255, 190, 26, 0.28);
+}
+
+/* 5. Temple Lotus Violet Dome */
+.shape-dome-lilac {
+  background: radial-gradient(circle at 35% 35%, #faefff 0%, #c084fc 50%, #401869 90%);
+  box-shadow: inset 0 -12px 30px rgba(0, 0, 0, 0.7), 0 20px 50px rgba(192, 132, 252, 0.28);
+}
+
+/* Floating Card inside 3D Visual */
+.visual-card-floating {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  right: 24px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--color-surface-25);
+  border-radius: var(--radius-card);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transform: translateZ(30px);
+}
+
+.floating-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-surface-cream);
+}
+
+.floating-card-sub {
+  font-size: 13px;
+  color: var(--color-surface-50);
+}
+
+/* Right Column: Information Stack */
+.tool-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.category-label {
+  font-family: var(--font-mori);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.category-green {
+  color: var(--color-shockingly-green);
+}
+
+.category-pink {
+  color: var(--color-pink);
+}
+
+.category-blue {
+  color: var(--color-blue);
+}
+
+.category-orange {
+  color: var(--color-turmeric-gold);
+}
+
+.category-lilac {
+  color: var(--color-lilac);
+}
+
+.tool-subhead {
+  font-family: var(--font-mori);
+  font-size: var(--text-heading-sm);
+  font-weight: 600;
+  line-height: var(--leading-heading-sm);
+  letter-spacing: var(--tracking-heading-sm);
+  color: var(--color-surface-cream);
+  margin: 0;
+}
+
+.tool-body {
+  font-family: var(--font-jakarta);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-surface-50);
+  margin: 0;
+}
+
+.tool-body strong {
+  color: var(--color-surface-cream);
+}
+
+/* ==========================================================================
+   9. PINNED HORIZONTAL SCROLL CAROUSEL (The GSAP Trademark Effect)
+   ========================================================================== */
+.horizontal-scroll-section {
+  padding: 60px 0 80px;
+  overflow: hidden;
+  position: relative;
+}
+
+.horizontal-track-wrapper {
+  overflow: hidden;
+  width: 100%;
+}
+
+.horizontal-track {
+  display: flex;
+  gap: 28px;
+  width: max-content;
+  padding: 20px 24px;
+  will-change: transform;
+}
+
+.showcase-card {
+  width: 380px;
+  background: var(--surface-nested);
+  border: 1px solid var(--color-surface-25);
+  border-radius: var(--radius-card);
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex-shrink: 0;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+  cursor: pointer;
+}
+
+.showcase-card:hover {
+  border-color: var(--color-turmeric-gold);
+  transform: translateY(-6px);
+}
+
+.showcase-eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.showcase-title {
+  font-family: var(--font-mori);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-surface-cream);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.showcase-desc {
+  font-size: 15px;
+  color: var(--color-surface-50);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.showcase-code-snippet {
+  background: var(--color-just-black);
+  border: 1px solid var(--color-surface-25);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: monospace;
+  font-size: 14px;
+  color: var(--color-shockingly-green);
+}
+
+/* 10. Interactive Profile Setup Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(12, 14, 13, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 520px;
+  background: var(--surface-nested);
+  border: 1px solid var(--color-turmeric-gold);
+  border-radius: var(--radius-card);
+  padding: 38px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+.modal-title {
+  font-family: var(--font-mori);
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--color-surface-cream);
+  margin: 0;
+}
+
+.modal-note {
+  font-size: 14px;
+  color: var(--color-surface-50);
+  margin: 0;
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-surface-cream);
+}
+
+.modal-input {
+  background: var(--color-just-black);
+  border: 1px solid var(--color-surface-25);
+  border-radius: var(--radius-card);
+  color: var(--color-surface-cream);
+  font-family: var(--font-jakarta);
+  font-size: 16px;
+  padding: 12px 16px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.modal-input:focus {
+  border-color: var(--color-turmeric-gold);
+}
+
+.modal-btn-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+/* 11. Footer Section */
+.gsap-footer {
+  background: var(--surface-nested);
+  border-top: 1px solid var(--color-surface-25);
+  padding: 72px 0 44px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 50px;
+}
+
+@media (max-width: 768px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+.footer-brand-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.footer-tagline {
+  font-size: 16px;
+  color: var(--color-surface-50);
+  max-width: 400px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.footer-col-title {
+  font-family: var(--font-mori);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-surface-cream);
+  margin: 0 0 16px 0;
+}
+
+.footer-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-link {
+  font-size: 15px;
+  color: var(--color-surface-50);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer-link:hover {
+  color: var(--color-turmeric-gold);
+}
+
+.footer-bottom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-surface-25);
+  font-size: 14px;
+  color: var(--color-surface-50);
+}
+
+.regional-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.regional-chip {
+  background: var(--surface-highlight);
+  border: 1px solid var(--color-surface-25);
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--color-surface-cream);
+  transition: border-color 0.2s ease;
+}
+
+.regional-chip:hover {
+  border-color: var(--color-turmeric-gold);
+  color: var(--color-turmeric-gold);
+}
